@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO & OGP メタタグ -->
+<meta name="description" content="私の好きなストリーマー9選を簡単に作成・カスタマイズして、高解像度PNG画像として保存・SNSシェアできる無料ジェネレーターです。">
+<meta property="og:title" content="私の好きなストリーマー9選 ジェネレーター">
+<meta property="og:description" content="推しのストリーマー9人を選んで、オリジナル画像を作成・シェアしよう！ブラウザ完結・登録不要。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://あなたの公開URL/">
+<meta property="og:image" content="https://あなたの公開URL/ogp.png">
+<meta property="og:site_name" content="私の好きなストリーマー9選">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="私の好きなストリーマー9選 ジェネレーター">
+<meta name="twitter:description" content="推しのストリーマー9人を選んで、オリジナル画像を作成・シェアしよう！">
+<meta name="twitter:image" content="https://あなたの公開URL/ogp.png">
+    <title>私の好きなストリーマー9選 ジェネレーター</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+        /* ドラッグ中のスタイル */
+        .dragging {
+            opacity: 0.4;
+            transform: scale(0.96);
+        }
+        .drag-over {
+            box-shadow: 0 0 0 3px #a855f7 !important;
+            transform: scale(1.02);
+        }
+        /* トーストアニメーション */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-purple-500/30 selection:text-purple-200 pb-20">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                    <i data-lucide="layout-grid" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+                        Streamer 9 Maker
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400">好きなストリーマー9選を作ってシェア</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-reset-all" class="hidden sm:flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors" title="すべて初期化">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>全クリア</span>
+                </button>
+                <button id="btn-copy-share" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-xl border border-slate-700 transition-all active:scale-95">
+                    <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i>
+                    <span class="hidden sm:inline">シェア文コピー</span>
+                    <span class="sm:hidden">コピー</span>
+                </button>
+                <button id="btn-download" class="flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl shadow-lg shadow-purple-600/25 transition-all active:scale-95">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>画像保存</span>
+                </button>
+            </div>
+        </div>
+    </header>
+<!-- 広告枠（上部・レスポンシブバナー） -->
+<div class="ad-slot" style="max-width: 728px; min-height: 90px; margin: 16px auto; border: 1px dashed rgba(148,163,184,0.5); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: rgba(15,23,42,0.4);">
+  <!-- ここに Google AdSense / 忍者AdMax 等の広告コードを貼り付け -->
+  <span>広告枠（728×90 / レスポンシブ）</span>
+</div>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- 左側：プレビュー＆編集グリッドエリア -->
+            <div class="lg:col-span-8 flex flex-col items-center">
+                <!-- プレビューキャンバス外枠（テーマ反映） -->
+                <div id="preview-board" class="w-full max-w-[680px] rounded-2xl p-5 sm:p-8 shadow-2xl transition-all duration-300 border relative overflow-hidden">
+                    
+                    <!-- 装飾用背景グロー（ネオン・サイバーテーマ用） -->
+                    <div id="theme-glow-1" class="pointer-events-none absolute -top-24 -left-24 w-64 h-64 rounded-full blur-3xl opacity-0 transition-opacity duration-500"></div>
+                    <div id="theme-glow-2" class="pointer-events-none absolute -bottom-24 -right-24 w-64 h-64 rounded-full blur-3xl opacity-0 transition-opacity duration-500"></div>
+
+                    <!-- 編集可能タイトル＆サブタイトル -->
+                    <div class="relative z-10 text-center mb-5 sm:mb-7">
+                        <input
+                            type="text"
+                            id="board-title-input"
+                            value="私の好きなストリーマー9選"
+                            maxlength="32"
+                            placeholder="タイトルを入力..."
+                            class="w-full bg-transparent text-center text-xl sm:text-3xl font-black tracking-tight outline-none border-b-2 border-transparent focus:border-purple-500/60 pb-1 transition-colors"
+                        >
+                        <p id="board-subtitle" class="text-[11px] sm:text-xs font-medium mt-1.5 opacity-60 tracking-wider">
+                            #私の好きなストリーマー9選
+                        </p>
+                    </div>
+
+                    <!-- 3x3 グリッド -->
+                    <div id="streamer-grid" class="relative z-10 grid grid-cols-3 transition-all duration-200" style="gap: 12px;">
+                        <!-- JSで9枠を生成 -->
+                    </div>
+
+                    <!-- フッタークレジット -->
+                    <div id="board-footer" class="relative z-10 mt-5 sm:mt-6 flex items-center justify-between text-[10px] sm:text-[11px] opacity-50 font-medium px-1">
+                        <span>Created with Streamer 9 Maker</span>
+                        <span id="filled-count-label">0 / 9</span>
+                    </div>
+                </div>
+
+                <!-- ヒント -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-400">
+                    <span class="flex items-center gap-1.5"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-purple-400"></i> 枠をクリックして編集</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="move" class="w-3.5 h-3.5 text-cyan-400"></i> ドラッグ＆ドロップで並び替え</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i> ブラウザに自動保存</span>
+                </div>
+            </div>
+
+            <!-- 右側：デザイン・テーマ設定パネル -->
+            <div class="lg:col-span-4 space-y-5">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-6">
+                    <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <i data-lucide="palette" class="w-5 h-5 text-purple-400"></i>
+                        <h2 class="font-bold text-sm sm:text-base">デザインカスタマイズ</h2>
+                    </div>
+
+                    <!-- テーマ選択 -->
+                    <div class="space-y-2.5">
+                        <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">カラーテーマ</label>
+                        <div class="grid grid-cols-2 gap-2.5" id="theme-selector">
+                            <button data-theme="dark" class="theme-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all">
+                                <span class="w-5 h-5 rounded-full bg-slate-900 border border-slate-600 shrink-0"></span>
+                                <span class="text-xs font-bold">ダーク</span>
+                            </button>
+                            <button data-theme="light" class="theme-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all">
+                                <span class="w-5 h-5 rounded-full bg-slate-100 border border-slate-300 shrink-0"></span>
+                                <span class="text-xs font-bold">ライト</span>
+                            </button>
+                            <button data-theme="purple" class="theme-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all">
+                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-purple-600 to-fuchsia-900 border border-purple-400 shrink-0"></span>
+                                <span class="text-xs font-bold">ネオンパープル</span>
+                            </button>
+                            <button data-theme="cyber" class="theme-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all">
+                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-cyan-500 to-blue-900 border border-cyan-400 shrink-0"></span>
+                                <span class="text-xs font-bold">サイバーブルー</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- スライダー調整（角丸・余白） -->
+                    <div class="space-y-4">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-semibold text-slate-300">グリッドの角丸</span>
+                                <span id="val-radius" class="text-purple-400 font-mono">12px</span>
+                            </div>
+                            <input type="range" id="input-radius" min="0" max="28" value="12" class="w-full accent-purple-500 cursor-pointer">
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="font-semibold text-slate-300">枠と枠の余白</span>
+                                <span id="val-gap" class="text-purple-400 font-mono">12px</span>
+                            </div>
+                            <input type="range" id="input-gap" min="4" max="24" value="12" class="w-full accent-purple-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- 枠線スタイル -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">枠線スタイル</label>
+                        <div class="grid grid-cols-3 gap-2" id="border-selector">
+                            <button data-border="none" class="border-btn py-2 text-xs font-semibold rounded-lg border transition-all">なし</button>
+                            <button data-border="subtle" class="border-btn py-2 text-xs font-semibold rounded-lg border transition-all">細線</button>
+                            <button data-border="glow" class="border-btn py-2 text-xs font-semibold rounded-lg border transition-all">アクセント</button>
+                        </div>
+                    </div>
+
+                    <!-- 表示/非表示トグル -->
+                    <div class="space-y-3 pt-2 border-t border-slate-800">
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white transition-colors">ストリーマー名を表示</span>
+                            <input type="checkbox" id="toggle-name" checked class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600 relative"></div>
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white transition-colors">プラットフォームバッジを表示</span>
+                            <input type="checkbox" id="toggle-platform" checked class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600 relative"></div>
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white transition-colors">一言コメントを表示</span>
+                            <input type="checkbox" id="toggle-comment" checked class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600 relative"></div>
+                        </label>
+                    </div>
+
+                    <!-- モバイル用全クリアボタン -->
+                    <button id="btn-reset-all-mobile" class="sm:hidden w-full flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 rounded-xl border border-rose-500/20 transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        すべての枠をクリア
+                    </button>
+                </div>
+
+                <!-- 注意書き -->
+                <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-4 text-[11px] text-slate-400 leading-relaxed">
+                    <p class="font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400"></i> 画像保存についてのヒント
+                    </p>
+                    <p>外部URLの画像がCORS制限により保存画像に反映されない場合は、PCやスマホに画像を保存してから「ローカル画像選択」でアップロードすると確実に高画質で出力できます。</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 編集モーダル -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700/80 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-[slideUp_0.2s_ease-out]" onclick="event.stopPropagation()">
+            <!-- モーダルヘッダー -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <span id="modal-slot-badge" class="w-6 h-6 rounded-md bg-purple-600 text-white text-xs flex items-center justify-center font-black">1</span>
+                    <span>ストリーマーを編集</span>
+                </h3>
+                <button id="modal-close" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- モーダルフォーム -->
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- 画像アップロードエリア -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-300">アイコン・画像</label>
+                    <div id="dropzone" class="relative group border-2 border-dashed border-slate-700 hover:border-purple-500 rounded-xl p-4 text-center cursor-pointer transition-colors bg-slate-950/60 overflow-hidden min-h-[140px] flex flex-col items-center justify-center">
+                        <input type="file" id="modal-file-input" accept="image/*" class="hidden">
+                        
+                        <img id="modal-img-preview" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover">
+                        <div id="modal-img-overlay" class="relative z-10 flex flex-col items-center gap-1.5 p-2 rounded-lg transition-colors">
+                            <div class="w-10 h-10 rounded-full bg-slate-800/90 flex items-center justify-center text-purple-400 shadow">
+                                <i data-lucide="image-plus" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs font-medium text-slate-200 drop-shadow">クリックして画像を選択</p>
+                            <p class="text-[10px] text-slate-400 drop-shadow">またはここにドラッグ＆ドロップ</p>
+                        </div>
+                    </div>
+
+                    <!-- 画像URL入力 -->
+                    <div class="flex gap-2">
+                        <input type="url" id="modal-url-input" placeholder="または画像URLを貼り付け (https://...)" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                        <button id="modal-url-apply" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg border border-slate-700 transition-colors shrink-0">反映</button>
+                    </div>
+                </div>
+
+                <!-- ストリーマー名 -->
+                <div class="space-y-1.5">
+                    <label for="modal-name-input" class="text-xs font-semibold text-slate-300">ストリーマー名</label>
+                    <input type="text" id="modal-name-input" maxlength="24" placeholder="例：〇〇さん" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                </div>
+
+                <!-- プラットフォーム選択 -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-slate-300">メインプラットフォーム</label>
+                    <div class="grid grid-cols-3 gap-2" id="modal-platform-grid">
+                        <button type="button" data-platform="twitch" class="plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#9146FF]"></span> Twitch
+                        </button>
+                        <button type="button" data-platform="youtube" class="plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#FF0000]"></span> YouTube
+                        </button>
+                        <button type="button" data-platform="kick" class="plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#53FC18]"></span> Kick
+                        </button>
+                        <button type="button" data-platform="niconico" class="plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#E5E5E5]"></span> ニコニコ
+                        </button>
+                        <button type="button" data-platform="other" class="plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> その他
+                        </button>
+                        <button type="button" data-platform="none" class="plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            なし
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 一言コメント -->
+                <div class="space-y-1.5">
+                    <label for="modal-comment-input" class="text-xs font-semibold text-slate-300">一言コメント・推しポイント（任意）</label>
+                    <input type="text" id="modal-comment-input" maxlength="30" placeholder="例：雑談が最高に面白い！" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500">
+                </div>
+            </div>
+
+            <!-- モーダルフッター -->
+            <div class="px-5 py-4 border-t border-slate-800 bg-slate-950/50 flex items-center justify-between gap-3">
+                <button id="modal-clear-btn" class="px-3.5 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>枠をクリア</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="modal-cancel-btn" class="px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 rounded-xl transition-colors">キャンセル</button>
+                    <button id="modal-save-btn" class="px-5 py-2 text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white rounded-xl shadow-lg shadow-purple-600/25 transition-all">保存する</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全クリア確認モーダル（confirm()の代替） -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-400">
+                <div class="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base text-white">すべての枠をクリアしますか？</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">この操作は元に戻せません。</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="confirm-cancel" class="px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 rounded-xl transition-colors">キャンセル</button>
+                <button id="confirm-ok" class="px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl transition-colors">クリアする</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-full bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold shadow-2xl toast-enter whitespace-nowrap">
+        <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-text">保存しました</span>
+    </div>
+
+    <!-- 非表示の高解像度出力用Canvas -->
+    <canvas id="export-canvas" class="hidden"></canvas>
+
+    <script>
+        /**
+         * テーマ定義
+         */
+        const THEMES = {
+            dark: {
+                boardBg: '#0f172a',
+                boardGradient: 'linear-gradient(145deg, #0f172a 0%, #1e293b 100%)',
+                boardBorder: '#334155',
+                textColor: '#f8fafc',
+                slotBg: '#1e293b',
+                slotEmptyBorder: '#334155',
+                accent: '#a855f7',
+                glow1: 'transparent',
+                glow2: 'transparent',
+                glowOpacity: 0
+            },
+            light: {
+                boardBg: '#f8fafc',
+                boardGradient: 'linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%)',
+                boardBorder: '#cbd5e1',
+                textColor: '#0f172a',
+                slotBg: '#e2e8f0',
+                slotEmptyBorder: '#cbd5e1',
+                accent: '#6366f1',
+                glow1: 'transparent',
+                glow2: 'transparent',
+                glowOpacity: 0
+            },
+            purple: {
+                boardBg: '#1a0b2e',
+                boardGradient: 'linear-gradient(145deg, #1a0b2e 0%, #2d1052 50%, #110521 100%)',
+                boardBorder: '#7e22ce',
+                textColor: '#faf5ff',
+                slotBg: 'rgba(88, 28, 135, 0.35)',
+                slotEmptyBorder: 'rgba(168, 85, 247, 0.4)',
+                accent: '#d946ef',
+                glow1: '#a855f7',
+                glow2: '#ec4899',
+                glowOpacity: 0.35
+            },
+            cyber: {
+                boardBg: '#061529',
+                boardGradient: 'linear-gradient(145deg, #040d1a 0%, #0a2540 50%, #031124 100%)',
+                boardBorder: '#0284c7',
+                textColor: '#e0f2fe',
+                slotBg: 'rgba(12, 74, 110, 0.35)',
+                slotEmptyBorder: 'rgba(56, 189, 248, 0.4)',
+                accent: '#22d3ee',
+                glow1: '#06b6d4',
+                glow2: '#3b82f6',
+                glowOpacity: 0.35
+            }
+        };
+
+        /**
+         * プラットフォーム定義
+         */
+        const PLATFORMS = {
+            twitch:   { label: 'Twitch',   color: '#9146FF', text: '#ffffff' },
+            youtube:  { label: 'YouTube',  color: '#FF0000', text: '#ffffff' },
+            kick:     { label: 'Kick',     color: '#53FC18', text: '#000000' },
+            niconico: { label: 'ニコニコ', color: '#E5E5E5', text: '#111111' },
+            other:    { label: 'その他',   color: '#06b6d4', text: '#ffffff' },
+            none:     { label: '',         color: 'transparent', text: '#ffffff' }
+        };
+
+        const STORAGE_KEY = 'streamer9_app_state_v1';
+
+        // 初期データ構造
+        const defaultState = () => ({
+            title: '私の好きなストリーマー9選',
+            theme: 'dark',
+            radius: 12,
+            gap: 12,
+            borderStyle: 'subtle', // 'none' | 'subtle' | 'glow'
+            showName: true,
+            showPlatform: true,
+            showComment: true,
+            items: Array.from({ length: 9 }, () => ({
+                name: '',
+                image: '',
+                platform: 'twitch',
+                comment: ''
+            }))
+        });
+
+        let state = defaultState();
+        let editingIndex = null;
+        let tempImage = '';
+        let tempPlatform = 'twitch';
+        let dragSrcIndex = null;
+
+        /**
+         * LocalStorage 読み込み / 保存
+         */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...defaultState(), ...parsed };
+                    if (!Array.isArray(state.items) || state.items.length !== 9) {
+                        state.items = defaultState().items;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('容量上限のため自動保存できませんでした（画像サイズを小さくしてください）', 'error');
+            }
+        }
+
+        /**
+         * トースト表示
+         */
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toast-text');
+            const icon = document.getElementById('toast-icon');
+            text.textContent = message;
+            if (type === 'error') {
+                icon.setAttribute('data-lucide', 'alert-circle');
+                icon.className = 'w-4 h-4 text-rose-400';
+            } else {
+                icon.setAttribute('data-lucide', 'check-circle-2');
+                icon.className = 'w-4 h-4 text-emerald-400';
+            }
+            lucide.createIcons();
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        /**
+         * メイン画面レンダリング
+         */
+        function renderBoard() {
+            const theme = THEMES[state.theme] || THEMES.dark;
+            const board = document.getElementById('preview-board');
+            const titleInput = document.getElementById('board-title-input');
+            const grid = document.getElementById('streamer-grid');
+            const glow1 = document.getElementById('theme-glow-1');
+            const glow2 = document.getElementById('theme-glow-2');
+
+            // ボード全体スタイル
+            board.style.background = theme.boardGradient;
+            board.style.borderColor = theme.boardBorder;
+            board.style.color = theme.textColor;
+
+            glow1.style.backgroundColor = theme.glow1;
+            glow2.style.backgroundColor = theme.glow2;
+            glow1.style.opacity = theme.glowOpacity;
+            glow2.style.opacity = theme.glowOpacity;
+
+            titleInput.value = state.title;
+            grid.style.gap = `${state.gap}px`;
+
+            // 入力コントロール同期
+            document.getElementById('input-radius').value = state.radius;
+            document.getElementById('val-radius').textContent = `${state.radius}px`;
+            document.getElementById('input-gap').value = state.gap;
+            document.getElementById('val-gap').textContent = `${state.gap}px`;
+            document.getElementById('toggle-name').checked = state.showName;
+            document.getElementById('toggle-platform').checked = state.showPlatform;
+            document.getElementById('toggle-comment').checked = state.showComment;
+
+            // テーマボタンのアクティブ状態
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const isActive = btn.dataset.theme === state.theme;
+                btn.className = `theme-btn flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                    isActive
+                        ? 'bg-purple-600/20 border-purple-500 text-white shadow-sm'
+                        : 'bg-slate-950/60 border-slate-700/80 text-slate-300 hover:border-slate-500'
+                }`;
+            });
+
+            // 枠線ボタンのアクティブ状態
+            document.querySelectorAll('.border-btn').forEach(btn => {
+                const isActive = btn.dataset.border === state.borderStyle;
+                btn.className = `border-btn py-2 text-xs font-semibold rounded-lg border transition-all ${
+                    isActive
+                        ? 'bg-purple-600/20 border-purple-500 text-white'
+                        : 'bg-slate-950/60 border-slate-700/80 text-slate-300 hover:border-slate-500'
+                }`;
+            });
+
+            // 9枠レンダリング
+            grid.innerHTML = '';
+            let filledCount = 0;
+
+            state.items.forEach((item, index) => {
+                const hasData = Boolean(item.name || item.image || item.comment);
+                if (hasData) filledCount++;
+
+                const cell = document.createElement('div');
+                cell.className = 'relative aspect-square overflow-hidden cursor-pointer group select-none transition-all duration-150 flex flex-col items-center justify-center';
+                cell.style.borderRadius = `${state.radius}px`;
+                cell.style.backgroundColor = theme.slotBg;
+                cell.draggable = true;
+                cell.dataset.index = index;
+
+                // 枠線スタイル
+                if (hasData) {
+                    if (state.borderStyle === 'none') {
+                        cell.style.border = 'none';
+                    } else if (state.borderStyle === 'subtle') {
+                        cell.style.border = `1px solid ${theme.boardBorder}`;
+                    } else if (state.borderStyle === 'glow') {
+                        cell.style.border = `2px solid ${theme.accent}`;
+                        cell.style.boxShadow = `0 0 12px ${theme.accent}44`;
+                    }
+                } else {
+                    cell.style.border = `1.5px dashed ${theme.slotEmptyBorder}`;
+                }
+
+                // 画像または空状態
+                if (item.image) {
+                    const img = document.createElement('img');
+                    img.src = item.image;
+                    img.alt = item.name || `枠 ${index + 1}`;
+                    img.className = 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105';
+                    img.onerror = () => {
+                        img.src = `https://placehold.co/400x400/1e293b/94a3b8?text=${encodeURIComponent(item.name || index + 1)}`;
+                    };
+                    cell.appendChild(img);
+                } else if (!hasData) {
+                    cell.innerHTML = `
+                        <div class="flex flex-col items-center justify-center opacity-40 group-hover:opacity-90 transition-opacity p-2 text-center">
+                            <i data-lucide="plus" class="w-6 h-6 sm:w-8 sm:h-8 mb-1"></i>
+                            <span class="text-[10px] sm:text-xs font-bold">${index + 1}</span>
+                        </div>
+                    `;
+                } else {
+                    // 画像なしで名前だけある場合
+                    cell.innerHTML = `
+                        <div class="w-full h-full flex items-center justify-center p-2 text-center opacity-70">
+                            <i data-lucide="user" class="w-10 h-10 sm:w-12 sm:h-12"></i>
+                        </div>
+                    `;
+                }
+
+                // プラットフォームバッジ
+                if (hasData && state.showPlatform && item.platform && item.platform !== 'none') {
+                    const plat = PLATFORMS[item.platform] || PLATFORMS.other;
+                    const badge = document.createElement('span');
+                    badge.textContent = plat.label;
+                    badge.className = 'absolute top-1.5 right-1.5 sm:top-2 sm:right-2 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[8px] sm:text-[10px] font-black tracking-wide shadow-md z-10';
+                    badge.style.backgroundColor = plat.color;
+                    badge.style.color = plat.text;
+                    cell.appendChild(badge);
+                }
+
+                // 名前・コメントオーバーレイ
+                if (hasData && ((state.showName && item.name) || (state.showComment && item.comment))) {
+                    const overlay = document.createElement('div');
+                    overlay.className = 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-6 pb-1.5 px-1.5 sm:pb-2.5 sm:px-2.5 text-left z-10';
+                    
+                    if (state.showName && item.name) {
+                        const nameEl = document.createElement('p');
+                        nameEl.textContent = item.name;
+                        nameEl.className = 'text-white font-bold text-[10px] sm:text-sm leading-tight truncate drop-shadow';
+                        overlay.appendChild(nameEl);
+                    }
+                    if (state.showComment && item.comment) {
+                        const commentEl = document.createElement('p');
+                        commentEl.textContent = item.comment;
+                        commentEl.className = 'text-slate-200 text-[8px] sm:text-[10px] leading-tight truncate mt-0.5 opacity-90 drop-shadow';
+                        overlay.appendChild(commentEl);
+                    }
+                    cell.appendChild(overlay);
+                }
+
+                // ホバー時の編集アイコン
+                const hoverHint = document.createElement('div');
+                hoverHint.className = 'absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-20 pointer-events-none';
+                hoverHint.innerHTML = hasData
+                    ? '<div class="bg-black/60 text-white p-2 rounded-full backdrop-blur-sm"><i data-lucide="pencil" class="w-4 h-4"></i></div>'
+                    : '';
+                cell.appendChild(hoverHint);
+
+                // イベント: クリックで編集モーダル
+                cell.addEventListener('click', () => openEditModal(index));
+
+                // イベント: ドラッグ＆ドロップ並び替え
+                cell.addEventListener('dragstart', (e) => {
+                    dragSrcIndex = index;
+                    cell.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                cell.addEventListener('dragend', () => {
+                    cell.classList.remove('dragging');
+                    document.querySelectorAll('#streamer-grid > div').forEach(el => el.classList.remove('drag-over'));
+                });
+                cell.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    cell.classList.add('drag-over');
+                });
+                cell.addEventListener('dragleave', () => {
+                    cell.classList.remove('drag-over');
+                });
+                cell.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    cell.classList.remove('drag-over');
+                    if (dragSrcIndex !== null && dragSrcIndex !== index) {
+                        const moved = state.items[dragSrcIndex];
+                        state.items[dragSrcIndex] = state.items[index];
+                        state.items[index] = moved;
+                        saveState();
+                        renderBoard();
+                    }
+                    dragSrcIndex = null;
+                });
+
+                grid.appendChild(cell);
+            });
+
+            document.getElementById('filled-count-label').textContent = `${filledCount} / 9`;
+            lucide.createIcons();
+        }
+
+        /**
+         * 編集モーダル操作
+         */
+        function openEditModal(index) {
+            editingIndex = index;
+            const item = state.items[index];
+            tempImage = item.image || '';
+            tempPlatform = item.platform || 'twitch';
+
+            document.getElementById('modal-slot-badge').textContent = index + 1;
+            document.getElementById('modal-name-input').value = item.name || '';
+            document.getElementById('modal-comment-input').value = item.comment || '';
+            document.getElementById('modal-url-input').value = (tempImage && tempImage.startsWith('http')) ? tempImage : '';
+
+            updateModalImagePreview();
+            updateModalPlatformButtons();
+
+            const modal = document.getElementById('edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingIndex = null;
+        }
+
+        function updateModalImagePreview() {
+            const preview = document.getElementById('modal-img-preview');
+            const overlay = document.getElementById('modal-img-overlay');
+            if (tempImage) {
+                preview.src = tempImage;
+                preview.classList.remove('hidden');
+                overlay.classList.add('bg-black/45', 'opacity-0', 'group-hover:opacity-100');
+            } else {
+                preview.src = '';
+                preview.classList.add('hidden');
+                overlay.classList.remove('bg-black/45', 'opacity-0', 'group-hover:opacity-100');
+            }
+        }
+
+        function updateModalPlatformButtons() {
+            document.querySelectorAll('.plat-opt').forEach(btn => {
+                const isActive = btn.dataset.platform === tempPlatform;
+                btn.className = `plat-opt py-2 px-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    isActive
+                        ? 'bg-purple-600/25 border-purple-500 text-white shadow-sm'
+                        : 'bg-slate-950 border-slate-700/80 text-slate-400 hover:border-slate-500'
+                }`;
+            });
+        }
+
+        /**
+         * ローカル画像を適度にリサイズしてDataURL化（LocalStorage容量対策）
+         */
+        function handleImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('画像ファイルを選択してください', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxSize = 600;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxSize || h > maxSize) {
+                        if (w > h) {
+                            h = Math.round((h * maxSize) / w);
+                            w = maxSize;
+                        } else {
+                            w = Math.round((w * maxSize) / h);
+                            h = maxSize;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    tempImage = canvas.toDataURL('image/jpeg', 0.85);
+                    updateModalImagePreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /**
+         * HTML5 Canvasで高解像度PNGを生成＆ダウンロード
+         */
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function loadImgPromise(src) {
+            return new Promise((resolve) => {
+                if (!src) return resolve(null);
+                const img = new Image();
+                if (!src.startsWith('data:')) {
+                    img.crossOrigin = 'anonymous';
+                }
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = src;
+            });
+        }
+
+        async function exportAsPNG() {
+            const btn = document.getElementById('btn-download');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span>生成中...</span>';
+
+            try {
+                const canvas = document.getElementById('export-canvas');
+                const size = 1440; // 高解像度出力
+                const pad = 80;
+                const headerH = 140;
+                const footerH = 70;
+                const gap = state.gap * 2.2;
+                const radius = state.radius * 2.2;
+                const cellSize = (size - pad * 2 - gap * 2) / 3;
+                const totalH = headerH + cellSize * 3 + gap * 2 + footerH + pad;
+
+                canvas.width = size;
+                canvas.height = totalH;
+                const ctx = canvas.getContext('2d');
+                const theme = THEMES[state.theme] || THEMES.dark;
+
+                // 背景グラデーション
+                const grad = ctx.createLinearGradient(0, 0, size, totalH);
+                if (state.theme === 'dark') {
+                    grad.addColorStop(0, '#0f172a');
+                    grad.addColorStop(1, '#1e293b');
+                } else if (state.theme === 'light') {
+                    grad.addColorStop(0, '#ffffff');
+                    grad.addColorStop(1, '#e2e8f0');
+                } else if (state.theme === 'purple') {
+                    grad.addColorStop(0, '#1a0b2e');
+                    grad.addColorStop(0.5, '#2d1052');
+                    grad.addColorStop(1, '#110521');
+                } else {
+                    grad.addColorStop(0, '#040d1a');
+                    grad.addColorStop(0.5, '#0a2540');
+                    grad.addColorStop(1, '#031124');
+                }
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, totalH);
+
+                // タイトル
+                ctx.fillStyle = theme.textColor;
+                ctx.font = '900 54px "Inter", "Noto Sans JP", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(state.title || '私の好きなストリーマー9選', size / 2, pad + 10);
+
+                ctx.font = '600 22px "Inter", "Noto Sans JP", sans-serif';
+                ctx.globalAlpha = 0.55;
+                ctx.fillText('#私の好きなストリーマー9選', size / 2, pad + 62);
+                ctx.globalAlpha = 1;
+
+                // 画像プリロード
+                const images = await Promise.all(state.items.map(it => loadImgPromise(it.image)));
+
+                // 3x3描画
+                for (let i = 0; i < 9; i++) {
+                    const row = Math.floor(i / 3);
+                    const col = i % 3;
+                    const x = pad + col * (cellSize + gap);
+                    const y = pad + headerH - 20 + row * (cellSize + gap);
+                    const item = state.items[i];
+                    const hasData = Boolean(item.name || item.image || item.comment);
+
+                    ctx.save();
+                    drawRoundedRect(ctx, x, y, cellSize, cellSize, radius);
+                    ctx.clip();
+
+                    // スロット背景
+                    ctx.fillStyle = theme.slotBg;
+                    ctx.fillRect(x, y, cellSize, cellSize);
+
+                    // 画像（カバー表示・中央トリミング）
+                    const img = images[i];
+                    if (img) {
+                        const scale = Math.max(cellSize / img.width, cellSize / img.height);
+                        const sw = cellSize / scale;
+                        const sh = cellSize / scale;
+                        const sx = (img.width - sw) / 2;
+                        const sy = (img.height - sh) / 2;
+                        ctx.drawImage(img, sx, sy, sw, sh, x, y, cellSize, cellSize);
+                    } else if (!hasData) {
+                        ctx.fillStyle = theme.textColor;
+                        ctx.globalAlpha = 0.25;
+                        ctx.font = '700 44px "Inter", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(`${i + 1}`, x + cellSize / 2, y + cellSize / 2);
+                        ctx.globalAlpha = 1;
+                    }
+
+                    // 名前・コメントオーバーレイ
+                    if (hasData && ((state.showName && item.name) || (state.showComment && item.comment))) {
+                        const ovGrad = ctx.createLinearGradient(0, y + cellSize * 0.55, 0, y + cellSize);
+                        ovGrad.addColorStop(0, 'rgba(0,0,0,0)');
+                        ovGrad.addColorStop(0.55, 'rgba(0,0,0,0.65)');
+                        ovGrad.addColorStop(1, 'rgba(0,0,0,0.9)');
+                        ctx.fillStyle = ovGrad;
+                        ctx.fillRect(x, y + cellSize * 0.55, cellSize, cellSize * 0.45);
+
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'bottom';
+                        const textX = x + 22;
+                        let textY = y + cellSize - 20;
+
+                        if (state.showComment && item.comment) {
+                            ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
+                            ctx.font = '500 20px "Inter", "Noto Sans JP", sans-serif';
+                            ctx.fillText(item.comment, textX, textY, cellSize - 44);
+                            textY -= 30;
+                        }
+                        if (state.showName && item.name) {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = '800 32px "Inter", "Noto Sans JP", sans-serif';
+                            ctx.fillText(item.name, textX, textY, cellSize - 44);
+                        }
+                    }
+
+                    // プラットフォームバッジ
+                    if (hasData && state.showPlatform && item.platform && item.platform !== 'none') {
+                        const plat = PLATFORMS[item.platform] || PLATFORMS.other;
+                        ctx.font = '900 19px "Inter", "Noto Sans JP", sans-serif';
+                        const tw = ctx.measureText(plat.label).width;
+                        const bw = tw + 24;
+                        const bh = 34;
+                        const bx = x + cellSize - bw - 16;
+                        const by = y + 16;
+                        drawRoundedRect(ctx, bx, by, bw, bh, 8);
+                        ctx.fillStyle = plat.color;
+                        ctx.fill();
+                        ctx.fillStyle = plat.text;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(plat.label, bx + bw / 2, by + bh / 2 + 1);
+                    }
+
+                    ctx.restore();
+
+                    // 枠線
+                    if (hasData && state.borderStyle !== 'none') {
+                        drawRoundedRect(ctx, x, y, cellSize, cellSize, radius);
+                        ctx.lineWidth = state.borderStyle === 'glow' ? 5 : 2;
+                        ctx.strokeStyle = state.borderStyle === 'glow' ? theme.accent : theme.boardBorder;
+                        ctx.stroke();
+                    }
+                }
+
+                // フッター
+                ctx.fillStyle = theme.textColor;
+                ctx.globalAlpha = 0.45;
+                ctx.font = '600 20px "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Created with Streamer 9 Maker', size / 2, totalH - 42);
+                ctx.globalAlpha = 1;
+
+                // ダウンロード実行
+                const dataUrl = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = `${state.title || 'streamer9'}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                showToast('画像を保存しました！');
+            } catch (e) {
+                console.error(e);
+                showToast('画像の生成に失敗しました（外部画像の制限をご確認ください）', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+                lucide.createIcons();
+            }
+        }
+
+        /**
+         * シェアテキストコピー（execCommand使用）
+         */
+        function copyShareText() {
+            const names = state.items
+                .filter(it => it.name)
+                .map(it => `・${it.name}`)
+                .join('\n');
+            const text = `${state.title || '私の好きなストリーマー9選'}\n${names ? '\n' + names + '\n' : ''}\n#私の好きなストリーマー9選`;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('シェア用テキストをコピーしました！');
+            } catch (e) {
+                showToast('コピーに失敗しました', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /**
+         * イベントリスナー登録
+         */
+        function initEvents() {
+            // タイトル編集
+            document.getElementById('board-title-input').addEventListener('input', (e) => {
+                state.title = e.target.value;
+                saveState();
+            });
+
+            // テーマ選択
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.theme = btn.dataset.theme;
+                    saveState();
+                    renderBoard();
+                });
+            });
+
+            // 枠線選択
+            document.querySelectorAll('.border-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.borderStyle = btn.dataset.border;
+                    saveState();
+                    renderBoard();
+                });
+            });
+
+            // 角丸・余白スライダー
+            document.getElementById('input-radius').addEventListener('input', (e) => {
+                state.radius = Number(e.target.value);
+                saveState();
+                renderBoard();
+            });
+            document.getElementById('input-gap').addEventListener('input', (e) => {
+                state.gap = Number(e.target.value);
+                saveState();
+                renderBoard();
+            });
+
+            // トグル
+            document.getElementById('toggle-name').addEventListener('change', (e) => {
+                state.showName = e.target.checked;
+                saveState();
+                renderBoard();
+            });
+            document.getElementById('toggle-platform').addEventListener('change', (e) => {
+                state.showPlatform = e.target.checked;
+                saveState();
+                renderBoard();
+            });
+            document.getElementById('toggle-comment').addEventListener('change', (e) => {
+                state.showComment = e.target.checked;
+                saveState();
+                renderBoard();
+            });
+
+            // アクションボタン
+            document.getElementById('btn-download').addEventListener('click', exportAsPNG);
+            document.getElementById('btn-copy-share').addEventListener('click', copyShareText);
+
+            // 全クリア確認モーダル
+            const openConfirm = () => {
+                const m = document.getElementById('confirm-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            };
+            const closeConfirm = () => {
+                const m = document.getElementById('confirm-modal');
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            };
+            document.getElementById('btn-reset-all').addEventListener('click', openConfirm);
+            document.getElementById('btn-reset-all-mobile').addEventListener('click', openConfirm);
+            document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+            document.getElementById('confirm-ok').addEventListener('click', () => {
+                state.items = defaultState().items;
+                saveState();
+                renderBoard();
+                closeConfirm();
+                showToast('すべての枠をクリアしました');
+            });
+
+            // モーダル閉じる
+            document.getElementById('modal-close').addEventListener('click', closeEditModal);
+            document.getElementById('modal-cancel-btn').addEventListener('click', closeEditModal);
+            document.getElementById('edit-modal').addEventListener('click', closeEditModal);
+
+            // 画像ドロップゾーン
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('modal-file-input');
+            dropzone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files[0]) handleImageFile(e.target.files[0]);
+                fileInput.value = '';
+            });
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-purple-500', 'bg-purple-500/10');
+            });
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-purple-500', 'bg-purple-500/10');
+            });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-purple-500', 'bg-purple-500/10');
+                if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+            });
+
+            // URL適用
+            document.getElementById('modal-url-apply').addEventListener('click', () => {
+                const url = document.getElementById('modal-url-input').value.trim();
+                if (!url) return;
+                tempImage = url;
+                updateModalImagePreview();
+            });
+
+            // プラットフォーム選択
+            document.querySelectorAll('.plat-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tempPlatform = btn.dataset.platform;
+                    updateModalPlatformButtons();
+                });
+            });
+
+            // モーダル保存・クリア
+            document.getElementById('modal-save-btn').addEventListener('click', () => {
+                if (editingIndex === null) return;
+                state.items[editingIndex] = {
+                    name: document.getElementById('modal-name-input').value.trim(),
+                    image: tempImage,
+                    platform: tempPlatform,
+                    comment: document.getElementById('modal-comment-input').value.trim()
+                };
+                saveState();
+                renderBoard();
+                closeEditModal();
+                showToast('枠を更新しました');
+            });
+
+            document.getElementById('modal-clear-btn').addEventListener('click', () => {
+                if (editingIndex === null) return;
+                state.items[editingIndex] = { name: '', image: '', platform: 'twitch', comment: '' };
+                saveState();
+                renderBoard();
+                closeEditModal();
+                showToast('枠をクリアしました');
+            });
+        }
+
+        // 初期化実行
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initEvents();
+            renderBoard();
+        });
+    </script>
+    <!-- フッター -->
+<footer style="margin-top: 40px; padding: 20px; text-align: center; font-size: 12px; color: #94a3b8; border-top: 1px solid rgba(148,163,184,0.2);">
+  <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px;">
+    <a href="#" onclick="openPolicyModal('privacy'); return false;" style="color: #cbd5e1; text-decoration: none;">プライバシーポリシー</a>
+    <a href="#" onclick="openPolicyModal('disclaimer'); return false;" style="color: #cbd5e1; text-decoration: none;">免責事項</a>
+    <a href="#" onclick="openPolicyModal('contact'); return false;" style="color: #cbd5e1; text-decoration: none;">お問い合わせ</a>
+    <a href="https://buymeacoffee.com/" target="_blank" rel="noopener" style="color: #fbbf24; text-decoration: none;">開発者を応援する</a>
+  </div>
+  <p>© 2026 私の好きなストリーマー9選</p>
+</footer>
+
+<!-- ポリシー・お問い合わせモーダル -->
+<div id="policyModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: #1e293b; color: #f8fafc; max-width: 560px; width: 100%; border-radius: 14px; padding: 24px; border: 1px solid rgba(148,163,184,0.2); max-height: 85vh; overflow-y: auto;">
+    <h3 id="policyTitle" style="margin: 0 0 12px; font-size: 18px;"></h3>
+    <div id="policyBody" style="font-size: 14px; line-height: 1.7; color: #cbd5e1;"></div>
+    <button onclick="closePolicyModal()" style="margin-top: 20px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #6366f1; color: #fff; font-weight: bold; cursor: pointer;">閉じる</button>
+  </div>
+</div>
+
+<script>
+  const policyContents = {
+    privacy: {
+      title: 'プライバシーポリシー',
+      body: '<p><strong>1. 画像・データの取り扱い</strong><br>当サイトでアップロードされた画像および入力テキストは、お使いのブラウザ内（HTML5 CanvasおよびLocalStorage）でのみ処理・保存されます。外部サーバーへ送信・保存されることは一切ありません。</p><p><strong>2. 広告配信とCookieについて</strong><br>当サイトでは第三者配信の広告サービス（Google AdSense 等）を利用する場合があります。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookieを使用することがあります。</p>'
+    },
+    disclaimer: {
+      title: '免責事項',
+      body: '<p>当サイトで使用される画像・名称などの著作権および肖像権は、各権利所有者に帰属します。当サイトの利用により生じたいかなる損害についても、運営者は一切の責任を負いません。</p>'
+    },
+    contact: {
+      title: 'お問い合わせ',
+      body: '<p>不具合のご報告やご要望は、以下の連絡先までご連絡ください。</p><p>・メール：contact@example.com（要変更）<br>・X（旧Twitter）：@your_account（要変更）</p>'
+    }
+  };
+
+  function openPolicyModal(type) {
+    document.getElementById('policyTitle').textContent = policyContents[type].title;
+    document.getElementById('policyBody').innerHTML = policyContents[type].body;
+    document.getElementById('policyModal').style.display = 'flex';
+  }
+  function closePolicyModal() {
+    document.getElementById('policyModal').style.display = 'none';
+  }
+</script>
+</body>
+</html>
